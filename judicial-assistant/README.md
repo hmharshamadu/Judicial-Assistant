@@ -45,9 +45,9 @@ judicial-assistant/
 │   ├── layout.tsx            # Root layout (loads Google fonts)
 │   ├── page.tsx              # Auth-aware redirect
 │   ├── providers.tsx         # Redux + ThemeProvider + ThemePanel
-│   ├── login/page.tsx        # Login screen (image 1)
-│   ├── cases/page.tsx        # Cases dashboard (image 3)
-│   └── chat/[id]/page.tsx    # Chat workspace (image 2)
+│   ├── login/page.tsx        # Login screen
+│   ├── cases/page.tsx        # Cases dashboard
+│   └── chat/[id]/page.tsx    # Chat workspace
 ├── components/
 │   ├── ui/                   # shadcn primitives
 │   ├── common/               # Logo, Orb
