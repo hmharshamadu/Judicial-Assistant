@@ -1,0 +1,225 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light theme - matches the Sentra AI screenshots */
+    --background: 240 5% 96%;
+    --foreground: 232 35% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 232 35% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 232 35% 12%;
+
+    /* Primary = brand purple in light mode */
+    --primary: 245 80% 60%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 232 35% 12%;
+
+    --muted: 240 5% 96%;
+    --muted-foreground: 232 10% 45%;
+
+    --accent: 240 5% 96%;
+    --accent-foreground: 232 35% 12%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 245 80% 60%;
+
+    /* Brand accents (purple / blue / pink) */
+    --brand-purple: 245 80% 60%;
+    --brand-blue: 217 91% 60%;
+    --brand-pink: 320 80% 70%;
+
+    --radius: 0.625rem;
+    --font-sans: "DM Sans", system-ui, sans-serif;
+    --font-size-base: 16px;
+  }
+
+  .dark {
+    /* Premium deep dark — rich near-black with subtle cool tint */
+    --background: 224 20% 6%;
+    --foreground: 210 15% 95%;
+
+    /* Cards: slightly elevated surface */
+    --card: 224 18% 9%;
+    --card-foreground: 210 15% 95%;
+
+    --popover: 224 18% 10%;
+    --popover-foreground: 210 15% 95%;
+
+    --primary: 245 80% 65%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 224 15% 13%;
+    --secondary-foreground: 210 12% 82%;
+
+    --muted: 224 15% 11%;
+    --muted-foreground: 220 8% 52%;
+
+    --accent: 224 15% 14%;
+    --accent-foreground: 210 15% 95%;
+
+    --destructive: 0 62% 52%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 224 14% 14%;
+    --input: 224 14% 12%;
+    --ring: 245 80% 65%;
+  }
+
+  .black {
+    /* Pure OLED black — maximum contrast */
+    --background: 0 0% 0%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 4%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 5%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 245 80% 68%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 8%;
+    --secondary-foreground: 0 0% 90%;
+    --muted: 0 0% 7%;
+    --muted-foreground: 0 0% 50%;
+    --accent: 0 0% 10%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 12%;
+    --input: 0 0% 10%;
+    --ring: 245 80% 68%;
+  }
+
+  * {
+    @apply border-border;
+  }
+  html {
+    font-size: var(--font-size-base);
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  /* Soft purple/blue gradient background used on shell pages */
+  .bg-shell {
+    background:
+      radial-gradient(1200px 600px at 80% 0%, hsl(var(--brand-purple) / 0.08), transparent 60%),
+      radial-gradient(900px 600px at 0% 100%, hsl(var(--brand-blue) / 0.07), transparent 60%),
+      hsl(var(--background));
+  }
+
+  .dark .bg-shell {
+    background:
+      radial-gradient(800px 600px at 85% 0%,   hsl(var(--brand-purple) / 0.10), transparent 65%),
+      radial-gradient(600px 500px at 0%  100%,  hsl(var(--brand-blue)   / 0.08), transparent 60%),
+      radial-gradient(400px 300px at 50% 50%,   hsl(var(--brand-blue)   / 0.04), transparent 70%),
+      hsl(var(--background));
+  }
+
+  /* Subtle dot-grid for dark shell pages */
+  .dark .bg-shell::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle, hsl(217 91% 70% / 0.07) 1px, transparent 1px);
+    background-size: 32px 32px;
+    z-index: 0;
+  }
+
+  .black .bg-shell {
+    background:
+      radial-gradient(600px 500px at 80% 0%,   hsl(var(--brand-purple) / 0.15), transparent 65%),
+      radial-gradient(500px 400px at 0%  100%,  hsl(var(--brand-blue)   / 0.12), transparent 60%),
+      hsl(0 0% 0%);
+  }
+  .bg-card-shell {
+    background: hsl(var(--card));
+  }
+
+  /* The orb glow used on Welcome screens */
+  .orb-glow {
+    background:
+      radial-gradient(circle at 35% 35%, #a78bfa 0%, transparent 45%),
+      radial-gradient(circle at 70% 65%, #60a5fa 0%, transparent 45%),
+      radial-gradient(circle at 50% 80%, #f472b6 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, #ffffff 0%, transparent 60%);
+    filter: blur(2px) saturate(1.2);
+  }
+
+  .gradient-text {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--brand-blue)) 0%,
+      hsl(var(--brand-purple)) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--border));
+    border-radius: 3px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* Login panel slide-in */
+  .login-panel-in {
+    animation: login-panel-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes login-panel-in {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Staggered children — add [data-delay="1"…"6"] for stagger */
+  [data-animate] {
+    opacity: 0;
+  }
+  [data-animate="fade-up"] {
+    animation: login-panel-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  [data-animate="fade-left"] {
+    animation: fade-left 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  [data-animate="scale-in"] {
+    animation: scale-in-anim 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes fade-left {
+    from { opacity: 0; transform: translateX(-20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes scale-in-anim {
+    from { opacity: 0; transform: scale(0.85); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  [data-delay="1"] { animation-delay: 0.05s; }
+  [data-delay="2"] { animation-delay: 0.15s; }
+  [data-delay="3"] { animation-delay: 0.25s; }
+  [data-delay="4"] { animation-delay: 0.38s; }
+  [data-delay="5"] { animation-delay: 0.50s; }
+  [data-delay="6"] { animation-delay: 0.62s; }
+  [data-delay="7"] { animation-delay: 0.74s; }
+}
