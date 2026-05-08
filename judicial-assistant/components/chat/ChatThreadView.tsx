@@ -1,12 +1,53 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Check, Copy, ThumbsDown, ThumbsUp, Hash } from "lucide-react";
 
 import { useAppSelector } from "@/lib/store";
 import { ChatInput } from "@/components/chat/ChatInput";
 import { Logo } from "@/components/common/Logo";
+import { PdfCard } from "@/components/chat/PdfCard";
+import { PdfPreviewModal } from "@/components/chat/PdfPreviewModal";
 import { cn } from "@/lib/utils";
+import { ChatMessage } from "@/lib/store/chatSlice";
+
+/** Count non-overlapping occurrences of needle in haystack (case-insensitive). */
+function countOccurrences(haystack: string, needle: string): number {
+  if (!needle) return 0;
+  const h = haystack.toLowerCase();
+  const n = needle.toLowerCase();
+  let count = 0;
+  let pos = 0;
+  while (true) {
+    pos = h.indexOf(n, pos);
+    if (pos === -1) break;
+    count++;
+    pos += n.length;
+  }
+  return count;
+}
+
+/**
+ * Shows a small badge with how many times the search term from the PDF
+ * attachment appears in the message content.
+ */
+function WordCountBadge({ message }: { message: ChatMessage }) {
+  const searchTerm = message.attachment?.highlights?.[0]?.text;
+  if (!searchTerm) return null;
+
+  const count = countOccurrences(message.content, searchTerm);
+  if (count === 0) return null;
+
+  return (
+    <span
+      className="inline-flex items-center gap-1 rounded-full bg-blue-100 dark:bg-blue-500/15 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:text-blue-300 ml-1.5 align-middle"
+      title={`"${searchTerm}" appears ${count} time${count !== 1 ? "s" : ""} in this message`}
+    >
+      <Hash className="h-2.5 w-2.5" />
+      {count} {count === 1 ? "match" : "matches"}
+    </span>
+  );
+}
 
 function ThinkingDots() {
   return (
@@ -112,6 +153,12 @@ export function ChatThreadView() {
                       }}
                     >
                       {m.content}
+                      {m.attachment && (
+                        <>
+                          <WordCountBadge message={m} />
+                          <PdfCard attachment={m.attachment} />
+                        </>
+                      )}
                     </div>
                     <AssistantActions text={m.content} />
                   </div>
@@ -179,6 +226,8 @@ export function ChatThreadView() {
           </p>
         </div>
       </div>
+
+      <PdfPreviewModal />
     </div>
   );
 }

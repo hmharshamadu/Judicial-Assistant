@@ -31,7 +31,7 @@ const suggestions = [
   },
   {
     label: "Case timeline",
-    prompt: "Create a chronological timeline of events in this case.",
+    prompt: "what is the timeline?",
   },
 ];
 

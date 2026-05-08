@@ -4,18 +4,39 @@ import { useRef, useState } from "react";
 import { ArrowUp, AudioLines } from "lucide-react";
 
 import { useAppDispatch } from "@/lib/store";
-import { sendMessage, resolveThinking } from "@/lib/store/chatSlice";
+import { sendMessage, resolveThinking, PdfAttachment } from "@/lib/store/chatSlice";
 import { cn } from "@/lib/utils";
 
 interface ChatInputProps {
   className?: string;
 }
 
-const MOCK_REPLY =
-  "I'm reviewing the case file and relevant precedents. Here's a structured summary based on the information available - let me know if you'd like me to dig deeper into any section.";
+/* ── Mock PDF document ── */
+const PDF_URL = "https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf";
+const PDF_FILENAME = "Case Analysis Report.pdf";
+const PDF_PAGES = 14;
+
+/* ── Universal response: always attach the PDF, highlight the user's exact query ── */
+function getMockResponse(question: string): { reply: string; attachment: PdfAttachment } {
+  const trimmed = question.trim();
+  const label   = trimmed.length > 60 ? trimmed.slice(0, 57) + "…" : trimmed;
+
+  return {
+    reply: `I've searched the case file for "${label}" and highlighted every match found in the document.`,
+    attachment: {
+      url:       PDF_URL,
+      filename:  PDF_FILENAME,
+      pageCount: PDF_PAGES,
+      // Single highlight — the viewer will find it on every page it appears
+      highlights: [
+        { page: 1, text: trimmed, label },
+      ],
+    },
+  };
+}
 
 export function ChatInput({ className }: ChatInputProps) {
-  const dispatch  = useAppDispatch();
+  const dispatch = useAppDispatch();
   const [value, setValue] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -24,17 +45,21 @@ export function ChatInput({ className }: ChatInputProps) {
     if (!trimmed) return;
     dispatch(sendMessage({ content: trimmed }));
     setValue("");
-    if (textareaRef.current) {
-      textareaRef.current.style.height = "auto";
-    }
+    if (textareaRef.current) textareaRef.current.style.height = "auto";
+
+    const response = getMockResponse(trimmed);
+
     setTimeout(() => {
-      dispatch(resolveThinking({ threadId: "", content: MOCK_REPLY }));
+      dispatch(resolveThinking({
+        threadId:   "",
+        content:    response.reply,
+        attachment: response.attachment,
+      }));
     }, 1500);
   };
 
   const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setValue(e.target.value);
-    // Auto-grow
     const el = e.target;
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
@@ -51,7 +76,6 @@ export function ChatInput({ className }: ChatInputProps) {
       )}
       style={{ borderRadius: "var(--radius)" }}
     >
-      {/* Textarea — auto-grows, single line by default */}
       <textarea
         ref={textareaRef}
         rows={1}
@@ -68,7 +92,6 @@ export function ChatInput({ className }: ChatInputProps) {
         style={{ maxHeight: "160px", overflowY: "auto" }}
       />
 
-      {/* Action buttons */}
       <div className="flex shrink-0 items-center gap-1.5">
         <button
           type="button"
